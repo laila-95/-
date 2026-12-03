@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информатика және жасанды интеллект | 5–11 сынып</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <!-- MediaPipe Hands қол трекері кітапханалары -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #f3e8ff 100%);
+            --primary: #4338ca;
+            --primary-dark: #312e81;
+            --secondary: #0284c7;
+            --secondary-dark: #075985;
+            --accent: #d97706;
+            --accent-dark: #92400e;
+            --success: #059669;
+            --success-dark: #065f46;
+            --danger: #dc2626;
+            --danger-dark: #991b1b;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            font-size: 17px;
+            overflow-x: hidden;
+        }
+
+        .bg-shapes {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .shape {
+            position: absolute;
+            border-radius: 32% 68% 65% 35% / 35% 35% 65% 65%;
+            filter: blur(48px);
+            opacity: 0.42;
+            animation: float3d 12s infinite alternate ease-in-out;
+        }
+        .shape-1 { width: 380px; height: 380px; background: #818cf8; top: -60px; left: -60px; }
+        .shape-2 { width: 420px; height: 420px; background: #38bdf8; bottom: -90px; right: -60px; animation-delay: 2s; }
+        .shape-3 { width: 280px; height: 280px; background: #c084fc; top: 38%; left: 58%; animation-delay: 4s; }
+
+        @keyframes float3d {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(28px, 36px) rotate(22deg); }
+        }
+
+        .card-3d {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 11px 0 #cbd5e1, 0 20px 35px rgba(15, 23, 42, 0.12);
+            padding: 28px;
+        }
+
+        .btn-3d {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--primary-dark), 0 10px 20px rgba(67, 56, 202, 0.25);
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+        .btn-3d:hover { transform: translateY(-2px); filter: brightness(1.04); }
+        .btn-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--primary-dark); }
+
+        .btn-secondary { background: var(--secondary); box-shadow: 0 6px 0 var(--secondary-dark); }
+        .btn-secondary:active { box-shadow: 0 2px 0 var(--secondary-dark); }
+
+        .btn-success { background: var(--success); box-shadow: 0 6px 0 var(--success-dark); }
+        .btn-success:active { box-shadow: 0 2px 0 var(--success-dark); }
+
+        .btn-accent { background: var(--accent); box-shadow: 0 6px 0 var(--accent-dark); }
+        .btn-accent:active { box-shadow: 0 2px 0 var(--accent-dark); }
+
+        .btn-danger { background: var(--danger); box-shadow: 0 6px 0 var(--danger-dark); }
+        .btn-danger:active { box-shadow: 0 2px 0 var(--danger-dark); }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 28px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+        }
+        .logo-badge-3d {
+            min-width: 54px;
+            height: 54px;
+            padding: 0 12px;
+            background: linear-gradient(135deg, #4338ca, #0284c7);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.15rem;
+            box-shadow: 0 5px 0 #1e1b4b;
+            transform: rotate(-4deg);
+        }
+
+        .auth-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 28px;
+            margin-top: 24px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+        .input-3d {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            background: #f8fafc;
+            color: var(--text-main);
+            outline: none;
+        }
+        .input-3d:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.14);
+        }
+
+        .podium-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            align-items: end;
+            margin: 18px 0 6px;
+        }
+        .podium-item {
+            text-align: center;
+            padding: 18px 14px;
+            border-radius: 20px;
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 7px 0 #cbd5e1;
+        }
+        .podium-1 {
+            background: linear-gradient(180deg, #fef9c3 0%, #ffffff 100%);
+            border-color: #eab308;
+            box-shadow: 0 9px 0 #ca8a04;
+            transform: translateY(-8px);
+        }
+        .podium-2 {
+            background: linear-gradient(180deg, #f1f5f9 0%, #ffffff 100%);
+            border-color: #94a3b8;
+            box-shadow: 0 7px 0 #64748b;
+        }
+        .podium-3 {
+            background: linear-gradient(180deg, #ffedd5 0%, #ffffff 100%);
+            border-color: #fb923c;
+            box-shadow: 0 7px 0 #ea580c;
+        }
+        .medal { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+
+        .grade-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .pill {
+            padding: 12px 22px;
+            border-radius: 16px;
+            font-weight: 900;
+            background: #fff;
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 5px 0 #cbd5e1;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .pill.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary-dark);
+            box-shadow: 0 5px 0 var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 920px) {
+            .workspace-grid { grid-template-columns: 1fr; }
+        }
+
+        .topic-list-item {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .topic-list-item:hover { background: #eef2ff; border-color: #a5b4fc; }
+        .topic-list-item.active {
+            background: #eef2ff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 0 var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .long-explanation-sheet {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 26px;
+            line-height: 1.82;
+            font-size: 1.08rem;
+        }
+        .long-explanation-sheet h4 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            margin: 22px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e7ff;
+        }
+        .long-explanation-sheet p { margin-bottom: 14px; }
+        .long-explanation-sheet ul { margin: 10px 0 16px 24px; }
+        .long-explanation-sheet li { margin-bottom: 8px; font-weight: 700; }
+
+        .video-box-3d {
+            margin: 24px 0;
+            background: #f8fafc;
+            border: 2px solid #bae6fd;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 6px 0 #bae6fd;
+        }
+        .video-frame-wrap {
+            position: relative;
+            width: 100%;
+            padding-top: 52%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0f172a;
+            margin-top: 12px;
+        }
+        .video-frame-wrap iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border: 0;
+        }
+
+        .code-example {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 18px;
+            border-radius: 16px;
+            font-family: 'Consolas', monospace;
+            font-size: 1rem;
+            margin: 16px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .task-card {
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 22px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            box-shadow: 0 6px 0 #e2e8f0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .badge-a { background: #dcfce7; color: #166534; }
+        .badge-b { background: #dbeafe; color: #1e40af; }
+        .badge-c { background: #fae8ff; color: #86198f; }
+        .badge-sen { background: #fef3c7; color: #92400e; }
+        .badge-bzhb { background: #fee2e2; color: #991b1b; }
+        .badge-tzhb { background: #ede9fe; color: #5b21b6; }
+
+        .descriptor-box {
+            background: #f8fafc;
+            border-left: 5px solid var(--secondary);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin: 12px 0;
+            font-weight: 700;
+        }
+
+        .sub-question-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 14px;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            margin-top: 8px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .option-btn:hover { background: #f1f5f9; }
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #eef2ff;
+            color: var(--primary-dark);
+        }
+        .option-btn.correct-ans {
+            border-color: #059669 !important;
+            background: #dcfce7 !important;
+            color: #065f46 !important;
+        }
+        .option-btn.wrong-ans {
+            border-color: #dc2626 !important;
+            background: #fee2e2 !important;
+            color: #991b1b !important;
+        }
+
+        .feedback-banner {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.98rem;
+        }
+        .feedback-correct {
+            background: #dcfce7;
+            color: #065f46;
+            border: 2px solid #34d399;
+        }
+        .feedback-wrong {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #f87171;
+        }
+
+        .match-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .match-row { grid-template-columns: 1fr; }
+        }
+
+        /* Камера және қол трекері */
+        .camera-tracker-box {
+            background: #0f172a;
+            color: #fff;
+            border-radius: 22px;
+            padding: 20px;
+            margin-top: 18px;
+            text-align: center;
+            border: 3px solid #38bdf8;
+        }
+        .canvas-wrapper {
+            position: relative;
+            max-width: 560px;
+            margin: 14px auto;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #1e293b;
+            border: 2px solid #475569;
+        }
+        #hand-video { display: none; }
+        #hand-canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            transform: scaleX(-1);
+        }
+        .gesture-guide {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin: 14px 0;
+        }
+        .gesture-card {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+            padding: 12px;
+            font-weight: 800;
+        }
+        .gesture-card.active-gesture {
+            background: #059669;
+            border-color: #34d399;
+            transform: scale(1.03);
+        }
+        .progress-bar-bg {
+            width: 100%;
+            max-width: 420px;
+            height: 16px;
+            background: #334155;
+            border-radius: 99px;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #34d399);
+            transition: width 0.1s linear;
+        }
+
+        .reflection-btns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th { background: #f1f5f9; font-weight: 900; }
+
+        .hidden { display: none !important; }
+        .tabs { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        textarea.input-3d { min-height: 120px; resize: vertical; }
+
+        .sub-journal-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .journal-pill {
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 0.98rem;
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .journal-pill.active {
+            background: var(--secondary);
+            color: #fff;
+            border-color: var(--secondary-dark);
+            box-shadow: 0 4px 0 var(--secondary-dark);
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+</div>
+
+<div class="container">
+    <header class="card-3d">
+        <div class="logo">
+            <div class="logo-badge-3d">АИ • 3D</div>
+            <div>
+                Информатика және жасанды интеллект
+                <div style="font-size: 0.9rem; color: var(--text-muted); font-weight: 700;">5–11 сыныптарға арналған ҚМЖ бойынша интерактивті оқу платформасы</div>
+            </div>
+        </div>
+        <div id="user-header-info" class="hidden" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <span id="current-user-badge" style="font-weight: 900; background: #eef2ff; color: var(--primary-dark); padding: 10px 18px; border-radius: 14px;"></span>
+            <button class="btn-3d btn-danger" onclick="logout()" style="padding: 10px 18px; font-size: 0.98rem;">Шығу 🚪</button>
+        </div>
+    </header>
+
+    <!-- 1. КІРУ ЭКРАНЫ -->
+    <div id="auth-screen">
+        <div class="auth-wrapper">
+            <div class="card-3d">
+                <h2 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 8px; color: var(--primary-dark);">🎓 Оқушы ретінде кіру</h2>
+                <p style="color: var(--text-muted); margin-bottom: 20px; font-weight: 700;">Аты-жөніңізді жазып, сыныбыңызды таңдаңыз</p>
+                <div class="form-group">
+                    <label>Оқушының аты-жөні:</label>
+                    <input type="text" id="student-name" class="input-3d" placeholder="Мысалы: Сәбитқызы Айдана">
+                </div>
+                <div class="form-group">
+                    <label>Сыныбыңызды таңдаңыз:</label>
+                    <select id="student-grade" class="input-3d">
+                        <option value="5">5-сынып</option>
+                        <option value="6">6-сынып</option>
+                        <option value="7">7-сынып</option>
+                        <option value="8" selected>8-сынып</option>
+                        <option value="9">9-сынып</option>
+                        <option value="10">10-сынып</option>
+                        <option value="11">11-сынып</option>
+                    </select>
+                </div>
+                <button class="btn-3d" style="width: 100%;" onclick="loginStudent()">Сабақты бастау 🚀</button>
+            </div>
+
+            <div class="card-3d">
+                <h2 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 8px; color: var(--secondary-dark);">👩‍🏫 Мұғалім кабинеті</h2>
+                <p style="color: var(--text-muted); margin-bottom: 20px; font-weight: 700;">Аты-жөніңізді таңдап, құпиясөз арқылы кабинетке кіріңіз</p>
+                <div class="form-group">
+                    <label>Мұғалімнің аты-жөнін таңдаңыз:</label>
+                    <select id="teacher-name-select" class="input-3d">
+                        <option value="">-- Мұғалімді таңдаңыз --</option>
+                        <option value="Сайлау Ләйлә">Сайлау Ләйлә</option>
+                        <option value="Фаиз Айгүл">Фаиз Айгүл</option>
+                        <option value="Оралбаева Гүлжан">Оралбаева Гүлжан</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Құпиясөз (Пароль):</label>
+                    <input type="password" id="teacher-pass" class="input-3d" placeholder="Құпиясөзді енгізіңіз">
+                </div>
+                <button class="btn-3d btn-secondary" style="width: 100%;" onclick="loginTeacher()">Кабинетке кіру 🔐</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ОҚУШЫ ЖҰМЫС АЛАҢЫ -->
+    <div id="student-screen" class="hidden">
+        <div class="card-3d" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <h2 style="font-size: 1.45rem; font-weight: 900;">🏆 <span id="podium-grade-title">8</span>-сыныптың үздік 3 жеңімпазы</h2>
+                <span id="student-total-score-badge" style="background: #fef3c7; color: #92400e; padding: 8px 18px; border-radius: 12px; font-weight: 900;">Сіздің ұпайыңыз: 0 балл</span>
+            </div>
+            <div id="student-podium" class="podium-grid"></div>
+        </div>
+
+        <div class="grade-pills" id="student-term-pills">
+            <div class="pill active" onclick="selectTerm(1)">1-тоқсан</div>
+            <div class="pill" onclick="selectTerm(2)">2-тоқсан</div>
+            <div class="pill" onclick="selectTerm(3)">3-тоқсан</div>
+            <div class="pill" onclick="selectTerm(4)">4-тоқсан</div>
+        </div>
+
+        <div class="workspace-grid">
+            <div class="card-3d" style="height: fit-content;">
+                <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 14px;">📚 Тоқсан тақырыптары (КТП)</h3>
+                <div id="student-topics-list"></div>
+            </div>
+
+            <div id="lesson-content-area" class="card-3d"></div>
+        </div>
+    </div>
+
+    <!-- 3. МҰҒАЛІМ КАБИНЕТІ -->
+    <div id="teacher-screen" class="hidden">
+        <div class="tabs">
+            <button class="btn-3d" onclick="switchTeacherTab('results')">📊 Нәтижелер, БЖБ, ТЖБ және Рефлексия</button>
+            <button class="btn-3d btn-secondary" onclick="switchTeacherTab('editor')">✏️ Тақырып, видео және тапсырма өңдеу</button>
+        </div>
+
+        <div id="teacher-tab-results">
+            <div class="card-3d" style="margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                    <h2 style="font-size: 1.45rem; font-weight: 900;">🏆 Сынып бойынша үздік 3 жеңімпаз</h2>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <label style="font-weight: 800;">Сынып сүзгісі:</label>
+                        <select id="teacher-filter-grade" class="input-3d" style="width: 210px;" onchange="renderTeacherDashboard()">
+                            <option value="all">Барлық сыныптар</option>
+                            <option value="5">5-сынып</option>
+                            <option value="6">6-сынып</option>
+                            <option value="7">7-сынып</option>
+                            <option value="8" selected>8-сынып</option>
+                            <option value="9">9-сынып</option>
+                            <option value="10">10-сынып</option>
+                            <option value="11">11-сынып</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="teacher-podium" class="podium-grid"></div>
+            </div>
+
+            <div class="card-3d">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <h2 style="font-size: 1.4rem; font-weight: 900;">📋 Оқушылардың бөлектелген нәтижелер журналы</h2>
+                    <button class="btn-3d btn-danger" onclick="clearResults()" style="padding: 9px 16px; font-size: 0.95rem;">Журналды тазалау 🗑️</button>
+                </div>
+
+                <!-- БӨЛЕК-БӨЛЕК КӨРСЕТУ ҚОЙЫНДЫЛАРЫ -->
+                <div class="sub-journal-tabs">
+                    <div id="jtab-tasks" class="journal-pill active" onclick="switchJournalCategory('tasks')">🎯 Деңгейлік тапсырмалар нәтижесі</div>
+                    <div id="jtab-bzhb" class="journal-pill" onclick="switchJournalCategory('bzhb')">📝 БЖБ нәтижелері</div>
+                    <div id="jtab-tzhb" class="journal-pill" onclick="switchJournalCategory('tzhb')">🏆 ТЖБ нәтижелері (10–11 сынып)</div>
+                    <div id="jtab-reflection" class="journal-pill" onclick="switchJournalCategory('reflection')">📷 Рефлексия нәтижелері</div>
+                </div>
+
+                <div id="teacher-journal-container" style="overflow-x: auto;"></div>
+            </div>
+        </div>
+
+        <div id="teacher-tab-editor" class="hidden card-3d">
+            <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 12px;">✏️ Тақырып мазмұнын, видеосабақты және тапсырмаларды өңдеу</h2>
+
+            <div class="form-group" style="background: #f0f9ff; padding: 16px; border-radius: 16px; border: 2px solid #bae6fd;">
+                <label>📥 Excel/CSV файлынан тақырып атауларын жүктеу:</label>
+                <input type="file" id="excel-csv-upload" accept=".csv,.txt" class="input-3d" onchange="importTopicsFromCsv(event)" style="background:#fff;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px;">
+                <div>
+                    <label style="font-weight: 800;">Сынып:</label>
+                    <select id="edit-grade" class="input-3d" onchange="loadEditorTopics()">
+                        <option value="5">5-сынып</option>
+                        <option value="6">6-сынып</option>
+                        <option value="7">7-сынып</option>
+                        <option value="8" selected>8-сынып</option>
+                        <option value="9">9-сынып</option>
+                        <option value="10">10-сынып</option>
+                        <option value="11">11-сынып</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight: 800;">Тоқсан:</label>
+                    <select id="edit-term" class="input-3d" onchange="loadEditorTopics()">
+                        <option value="1">1-тоқсан</option>
+                        <option value="2">2-тоқсан</option>
+                        <option value="3">3-тоқсан</option>
+                        <option value="4">4-тоқсан</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight: 800;">Тақырып:</label>
+                    <select id="edit-topic-select" class="input-3d" onchange="fillEditorForm()"></select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Тақырып атауы:</label>
+                <input type="text" id="edit-title" class="input-3d">
+            </div>
+            <div class="form-group">
+                <label>Толық түсіндірме (HTML/мәтін):</label>
+                <textarea id="edit-theory" class="input-3d" style="min-height: 160px;"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Видеосабақ сілтемесі (YouTube URL):</label>
+                <input type="text" id="edit-video" class="input-3d">
+            </div>
+            <div class="form-group">
+                <label>Мысал / Код:</label>
+                <textarea id="edit-example" class="input-3d"></textarea>
+            </div>
+
+            <h3 style="margin: 18px 0 10px; color: #7e22ce;">С деңгейі (Күрделенген тапсырма — 4 балл)</h3>
+            <div class="form-group"><label>Тапсырма шарты:</label><input type="text" id="edit-t3-q" class="input-3d"></div>
+            <div class="form-group"><label>Дескриптор:</label><input type="text" id="edit-t3-desc" class="input-3d"></div>
+
+            <button class="btn-3d btn-success" onclick="saveEditedTopic()">Өзгерістерді сақтау 💾</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// 5-11 сынып КТП (жүктелген оқу жоспарындағы нақты тақырыптар)
+const curriculumTitles = {
+    5: {
+        1: [
+            "Эргономика дегеніміз не",
+            "Біздің айналамыздағы ақпарат",
+            "Интернетте ақпаратты іздеу",
+            "Есептеу техникасының даму тарихы",
+            "Программалық жасақтама және жасанды интеллект"
+        ],
+        2: [
+            "Компьютерлік графика және оның түрлері",
+            "Растрлық кескіндерді құру",
+            "Растрлық кескіндерді өңдеу құралдары",
+            "Графика және жасанды интеллект"
+        ],
+        3: [
+            "Алгоритмдер және ақылды жүйелер",
+            "Программалау ортасымен және turtle кітапханасымен танысу",
+            "Қозғалыс және жылдамдықты басқару",
+            "Түс, сызық қалыңдығы, пішін",
+            "Қайталаулар (for циклі)",
+            "Тармақталу (if-else)"
+        ],
+        4: [
+            "Мәтінді өңдеу және пішімдеу",
+            "Кескіндерді кірістіру",
+            "Қарапайым және күрделі кестелерді құру және өңдеу",
+            "Мәтіндік құжаттар құру кезінде жасанды интеллектіні этикетке сай қолдану"
+        ]
+    },
+    6: {
+        1: [
+            "Қауіпсіздік және Интернет желісінде жұмыс кезіндегі жауапкершілік",
+            "Жасанды интеллектідегі деректердің рөлі",
+            "Жүйелік блок құрылғысы және компьютердің жадысы",
+            "Файлдық жүйе және программалық жасақтама"
+        ],
+        2: [
+            "Векторлық графикалық редактор",
+            "Векторлық кескіндерді құру",
+            "Векторлық кескіндерге түрлендіру"
+        ],
+        3: [
+            "Тіл алфавиті. Синтаксис",
+            "Деректер типтері",
+            "Арифметикалық өрнектерді жазу ережесі",
+            "Деректерді енгізу және шығару"
+        ],
+        4: [
+            "Презентация құрылымын әзірлеу",
+            "Диаграммалармен жұмыс",
+            "Инфографиканы рәсімдеу",
+            "Анимациялық әсерлер",
+            "Жобаны дайындау және қорғау"
+        ]
+    },
+    7: {
+        1: [
+            "Жеке қауіпсіздік және ондағы сервистік программалардың рөлі",
+            "Ақпараттың өлшем бірліктері",
+            "Ақпаратты өлшеу",
+            "Мәтіндік ақпаратты және монохромды кескіндерді (ASCII, Unicode) кодтау"
+        ],
+        2: [
+            "Үш өлшемді графика редакторы",
+            "Нысандардың 3D модельдері",
+            "3D анимация"
+        ],
+        3: [
+            "Тармақталу алгоритмдерін программалау",
+            "Функциялар кітапханасы",
+            "Функцияны анықтау",
+            "Шешім қабылдау жүйелері"
+        ],
+        4: [
+            "Программа интерфейсі, электрондық кестелердің негізгі түсініктері",
+            "Деректер типтері",
+            "Формулалар",
+            "Шартты пішімдеу",
+            "Кестелік деректерді графикалық түрде ұсыну"
+        ]
+    },
+    8: {
+        1: [
+            "Алгоритмнің ауытқуы (bias)",
+            "Бір санау жүйесінен екінші санау жүйесіне аудару",
+            "Позициялық санау жүйелеріндегі арифметикалық амалдар"
+        ],
+        2: [
+            "Математикалық функциялар",
+            "Логикалық функциялар",
+            "Статистикалық функциялар",
+            "Электрондық кестелерде үдерістерді модельдеу"
+        ],
+        3: [
+            "Файлдармен жұмыс",
+            "For циклі",
+            "While циклі",
+            "Циклді басқару",
+            "Кірістірілген циклдер",
+            "Болжамды мәселелерді деректерге негіздеп модельдеу"
+        ],
+        4: [
+            "Компьютерлік желілер",
+            "Желідегі қауіпсіздік",
+            "Бұлттық технологиялар"
+        ]
+    },
+    9: {
+        1: [
+            "Жасанды интеллектіні қолданудың әлеуметтік және этикалық аспектілері",
+            "Компьютердің IP-мекенжайы. Ішкі желі маскасы",
+            "Домендік атаулар жүйесі және ақпаратты жіберу хаттамалары",
+            "Желілердің өткізу қабілеті ұғымы"
+        ],
+        2: [
+            "Логикалық амалдар",
+            "Ақиқат кестесін тұрғызу",
+            "Компьютердің логикалық элементтері",
+            "Логикалық сызбаларды құру",
+            "Есептеу жүйелерінің логикалық және ықтималдық принциптері"
+        ],
+        3: [
+            "Жолдарды өңдеу",
+            "Тізімдер",
+            "Кортеждер"
+        ],
+        4: [
+            "PyGame кітапханасы",
+            "Артқы фон мен ойын кейіпкерлері (спрайттар)",
+            "Кейіпкер (спрайт) қозғалысы",
+            "Шарттарды программалау",
+            "Қорытынды жоба"
+        ]
+    },
+    10: {
+        1: [
+            "Жасанды интеллектің даму тарихы",
+            "Машиналық оқытудың негізгі ұғымдары",
+            "Перцептрон және оның қызметі",
+            "Машиналық оқыту модельдері",
+            "Машиналық оқытудың алгоритмдері"
+        ],
+        2: [
+            "Рекурсия",
+            "Сұрыптау алгоритмдері"
+        ],
+        3: [
+            "Web-беттің құрылымы",
+            "HTML-дағы мәтін және тізімдер",
+            "Мультимедиа және сілтемелер",
+            "HTML-дағы кесте",
+            "CSS негіздері",
+            "Web-бетті безендіру",
+            "Элементтерді орналастыру (Flexbox/Grid)",
+            "Web-беттің макеті",
+            "Web-қосымша әзірлеу"
+        ],
+        4: [
+            "Деректер қорының негіздері және жобалау",
+            "Деректермен манипуляция (SQL)",
+            "Сұраныстар және деректерді талдау",
+            "Web-беттің деректер қорымен байланысы (Python)",
+            "Full-stack жобасын әзірлеу"
+        ]
+    },
+    11: {
+        1: [
+            "Нейрондық желілер",
+            "Жасанды интеллект міндеттерінің классификациясы",
+            "Нейрондық желілерді жобалау"
+        ],
+        2: [
+            "Графтар теориясы",
+            "Көлденеңінен іздеу алгоритмі (BFS)",
+            "Тереңнен іздеу алгоритмі (DFS)",
+            "Ең қысқа жолды іздеу",
+            "Графты айналып өту"
+        ],
+        3: [
+            "Ақпараттық қауіпсіздік",
+            "Шифрлау әдістері (RSA)",
+            "Блокчейн",
+            "Виртуалды жеке желі (VPN)",
+            "Компьютердің логикалық негіздері",
+            "Логикалық сызбаларды жобалау",
+            "Командалар жүйесінің архитектурасы (x86 және ARM)"
+        ],
+        4: [
+            "IT Startup",
+            "Кеңейтілген шындық технологиялары (VR, AR, MR)",
+            "Мобильді қосымшалар конструкторы",
+            "Мобильді қосымшалардың интерфейсін әзірлеу",
+            "Мобильді қосымшаны құру"
+        ]
+    }
+};
+
+function createLongExplanation(grade, term, title) {
+    return `
+        <h4>1. Тақырыптың мәні және негізгі ұғымдар</h4>
+        <p><b>«${title}»</b> тақырыбы (${grade}-сынып, ${term}-тоқсан, ҚМЖ оқу бағдарламасы) информатика және жасанды интеллект саласындағы іргелі білімді меңгеруге арналған. Оқушылар бұл тақырыпта негізгі ұғымдардың мағынасын, жұмыс істеу қағидаттарын және практикалық қолдану аясын жүйелі түрде зерттейді.</p>
+        <p>Цифрлық технологиялар мен жасанды интеллект жүйелерінде кез келген есеп нақты деректерге, логикалық құрылымдарға және дәл алгоритмдерге сүйенеді. Тақырыпты терең меңгеру оқушыға ақпаратты сауатты өңдеуге, талдауға және қауіпсіз қолдануға мүмкіндік береді.</p>
+
+        <h4>2. Кезең-кезеңімен талдау және қолдану ережелері</h4>
+        <ul>
+            <li><b>1-қадам — Теориялық негізді анықтау:</b> «${title}» ұғымының басты элементтерін, сипаттамаларын және қолданылу шартын ажырату.</li>
+            <li><b>2-қадам — Практикалық алгоритм құру:</b> берілген тапсырмаға сәйкес командаларды, формулаларды немесе құрылымдық блоктарды ретімен орындау.</li>
+            <li><b>3-қадам — Нәтижені тексеру және бағалау:</b> алынған нәтиженің дұрыстығын бастапқы шартпен салыстырып, ықтимал қателерді түзету.</li>
+        </ul>
+
+        <h4>3. Жасанды интеллект және өмірмен байланысы</h4>
+        <p>Қазіргі заманғы бағдарламалық жасақтама, деректер талдау және жасанды интеллект модельдері осы тақырыптағы қағидаттарға негізделеді. Келесі беттегі деңгейлік тапсырмалар (А, В, С және ЕББҚ) алған біліміңізді бірден тексеріп, нәтижеңізді бағалауға көмектеседі.</p>
+    `;
+}
+
+function generateTopicTasks(title) {
+    return {
+        levelA: [
+            {
+                q: `1-тест: «${title}» тақырыбының негізгі мақсаты не?`,
+                options: [
+                    "Тақырып бойынша деректер мен үдерістерді дұрыс әрі жүйелі орындау",
+                    "Тек компьютерді өшіру және қайта қосу",
+                    "Ақпаратты тексерусіз кездейсоқ өзгерту"
+                ],
+                correct: 0,
+                points: 1
+            },
+            {
+                q: `2-тест: «${title}» барысында дұрыс нәтиже алу үшін қандай талап маңызды?`,
+                options: [
+                    "Қадамдардың реттілігі мен ережелерін сақтау",
+                    "Қателерге мүлде назар аудармау",
+                    "Тек сыртқы түсін ауыстыру"
+                ],
+                correct: 0,
+                points: 1
+            },
+            {
+                q: `3-тест: Бұл тақырыпты тәжірибеде қолдану оқушыға қандай дағды береді?`,
+                options: [
+                    "Алгоритмдік ойлау және цифрлық есептерді тиімді шешу дағдысын",
+                    "Мәліметтерді жоғалту дағдысын",
+                    "Жұмысты аяқтамай тастау дағдысын"
+                ],
+                correct: 0,
+                points: 1
+            }
+        ],
+        levelB: {
+            question: `«${title}» тақырыбы бойынша ұғымдар мен олардың сипаттамаларын сәйкестендіріңіз:`,
+            descriptor: "Әр ұғымға сәйкес келетін дұрыс анықтаманы таңдайды (3 балл).",
+            points: 3,
+            pairs: [
+                {
+                    left: "1. Кіріс деректер (Бастапқы шарт)",
+                    options: [
+                        "Есепті шешуге берілген бастапқы мәліметтер",
+                        "Дайын болған қорытынды есеп",
+                        "Кездейсоқ жойылған файл"
+                    ],
+                    correct: 0
+                },
+                {
+                    left: "2. Өңдеу алгоритмі (Негізгі үдеріс)",
+                    options: [
+                        "Монитордың жарықтығын реттеу",
+                        "Ереже мен командалар арқылы орындалатын қадамдар",
+                        "Пернетақтаны тазалау"
+                    ],
+                    correct: 1
+                },
+                {
+                    left: "3. Шығыс нәтиже (Қорытынды)",
+                    options: [
+                        "Бастапқы сұрақты қайталау",
+                        "Тексерілмеген қате код",
+                        "Алгоритм орындалғаннан кейін алынған дәл жауап"
+                    ],
+                    correct: 2
+                }
+            ]
+        },
+        levelC: {
+            question: `[Күрделенген кейс-тапсырма] Сізге «${title}» тақырыбы аясында нақты жоба жасау тапсырылды. Жоба барысында кіріс деректерде қате кездесті және жүйе дұрыс емес нәтиже берді. Мәселені түбегейлі шешу үшін қандай кешенді әрекеттер тізбегін орындайсыз?`,
+            descriptor: "Күрделі жағдаятты талдап, қатені анықтау, түзету және оңтайландыру жолын дәлелдейді (4 балл).",
+            options: [
+                "Қате деректі сол күйі қалдырып, нәтижені қолмен өзгерте салу",
+                "Алдымен деректерді сүзгіден өткізіп тазарту, алгоритм логикасын трассировкалау, шектік мәндерде тестілеу және оңтайлы шешімді енгізу",
+                "Жобаны тоқтатып, тек тақырып атауын өзгерту"
+            ],
+            correct: 1,
+            points: 4
+        },
+        sen: [
+            {
+                q: `1-жеңіл тест: «${title}» сабағында біз не істейміз?`,
+                options: [
+                    "Жаңа тақырыпты үйренеміз және тапсырма орындаймыз",
+                    "Компьютерді мүлде қоспаймыз"
+                ],
+                correct: 0,
+                points: 1
+            },
+            {
+                q: `2-жеңіл тест: Тапсырманы дұрыс орындау үшін не қажет?`,
+                options: [
+                    "Ережені мұқият оқу",
+                    "Асығып, оқымай басу"
+                ],
+                correct: 0,
+                points: 1
+            },
+            {
+                q: `3-жеңіл тест: Компьютермен жұмыс істегенде қандай ереже сақталады?`,
+                options: [
+                    "Қауіпсіздік және дұрыс отыру ережесі",
+                    "Сымдарды тарту ережесі"
+                ],
+                correct: 0,
+                points: 1
+            }
+        ]
+    };
+}
+
+// КЕМІ 5 ТАПСЫРМАЛЫҚ БЖБ ГЕНЕРАТОРЫ (Барлығы 15 балл)
+function generateBzhbQuestions(grade, term, titles) {
+    const t1 = titles[0] || "Негізгі ұғымдар";
+    const t2 = titles[1] || titles[0];
+    const t3 = titles[2] || titles[0];
+    return [
+        {
+            q: `1-тапсырма (3 балл): «${t1}» тақырыбы бойынша негізгі ұғымның дұрыс анықтамасын таңдаңыз:`,
+            options: [
+                "Ақпаратты және үдерістерді жүйелі, қауіпсіз әрі дәл өңдеу тәсілі",
+                "Компьютер құрылғыларын ретсіз ажырату әдісі",
+                "Тексерілмеген деректерді сақтамай өшіру"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Тақырыптың негізгі ұғымын дұрыс анықтайды (3 балл)."
+        },
+        {
+            q: `2-тапсырма (3 балл): «${t2}» барысында алгоритм мен командалардың орындалу реті қалай тексеріледі?`,
+            options: [
+                "Әр қадамның кіріс және шығыс деректерін салыстыру арқылы",
+                "Қателерге назар аудармай өткізіп жіберу арқылы",
+                "Тек экран түсін өзгерту арқылы"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Орындалу алгоритмін тексеру тәсілін көрсетеді (3 балл)."
+        },
+        {
+            q: `3-тапсырма (3 балл): «${t3}» тақырыбын тәжірибеде қолданғанда қандай қателікке жол бермеу керек?`,
+            options: [
+                "Синтаксистік, логикалық және деректер типінің сәйкессіздігіне",
+                "Файл атауын дұрыс сақтауға",
+                "Есептің шартын мұқият оқуға"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Практикалық жұмыстағы ықтимал қателерді ажыратады (3 балл)."
+        },
+        {
+            q: `4-тапсырма (3 балл): ${grade}-сыныптың ${term}-тоқсан тақырыптары бойынша деректерді талдау не үшін қажет?`,
+            options: [
+                "Дәл қорытынды шығару және оңтайлы шешім қабылдау үшін",
+                "Жад көлемін босқа толтыру үшін",
+                "Жұмыс нәтижесін жасыру үшін"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Деректерді талдаудың мақсатын түсіндіреді (3 балл)."
+        },
+        {
+            q: `5-тапсырма (3 балл): Орындалған бөлімдік жұмыстың (БЖБ) сапасы қандай критериймен бағаланады?`,
+            options: [
+                "Дескрипторларға сәйкестігі және нәтиженің дәлдігімен",
+                "Жауаптардың кездейсоқ таңдалуымен",
+                "Уақытты ескермеумен"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Нәтижені бағалау критерийін дұрыс белгілейді (3 балл)."
+        }
+    ];
+}
+
+// КЕМІ 10 ТАПСЫРМАЛЫҚ ТЖБ ГЕНЕРАТОРЫ (Тек 10-11 сыныптар үшін, барлығы 25 балл)
+function generateTzhbQuestions(grade, term, titles) {
+    const topicListText = titles.join(", ");
+    return [
+        {
+            q: `1-тапсырма (2 балл): ${grade}-сыныптың ${term}-тоқсанында қарастырылған «${titles[0]}» тақырыбының іргелі маңызы неде?`,
+            options: [
+                "Қазіргі ақпараттық жүйелер мен ЖИ модельдерінің жұмыс қағидатын түсіну",
+                "Тек мәтіндік құжаттың қаріп өлшемін өзгерту",
+                "Желілік байланысты толық өшіру"
+            ],
+            correct: 0,
+            points: 2,
+            descriptor: "Тоқсанның бастапқы тақырыбының теориялық маңызын анықтайды (2 балл)."
+        },
+        {
+            q: `2-тапсырма (2 балл): Деректерді өңдеу және құрылымдау кезінде қандай талап бірінші орында тұрады?`,
+            options: [
+                "Деректердің тұтастығы, дәлдігі және сәйкестігі",
+                "Деректерді сүзгісіз кездейсоқ біріктіру",
+                "Бастапқы шарттарды елемеу"
+            ],
+            correct: 0,
+            points: 2,
+            descriptor: "Деректер сапасына қойылатын талаптарды көрсетеді (2 балл)."
+        },
+        {
+            q: `3-тапсырма (2 балл): Алгоритмдік және бағдарламалық шешімдерде оңтайландыру не береді?`,
+            options: [
+                "Есептеу уақытын және жад ресурстарын үнемдеуді",
+                "Қателер санының көбеюін",
+                "Нәтиженің болжанбауын"
+            ],
+            correct: 0,
+            points: 2,
+            descriptor: "Алгоритм тиімділігін бағалайды (2 балл)."
+        },
+        {
+            q: `4-тапсырма (3 балл): «${titles[1] || titles[0]}» тақырыбы бойынша жүйені тестілеу қалай жүргізіледі?`,
+            options: [
+                "Қалыпты және шектік кіріс мәндерін енгізіп, шығыс нәтижені тексеру арқылы",
+                "Тек бір ғана мысалмен шектелу арқылы",
+                "Тестілеу кезеңін мүлде өткізіп жіберу арқылы"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Жүйені тестілеу әдістемесін дұрыс таңдайды (3 балл)."
+        },
+        {
+            q: `5-тапсырма (3 балл): Күрделі есептерді модельдеу мен жобалаудың бірінші кезеңі қандай?`,
+            options: [
+                "Есептің қойылымын талдау және кіріс/шығыс параметрлерін анықтау",
+                "Дайын жобаны бірден жою",
+                "Интерфейс түсін таңдаудан бастау"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Жобалау кезеңдерінің реттілігін сақтайды (3 балл)."
+        },
+        {
+            q: `6-тапсырма (3 балл): Ақпараттық жүйелерде қауіпсіздік пен деректерді қорғау не үшін қажет?`,
+            options: [
+                "Құпия ақпараттың рұқсатсыз қолжетімділіктен және бұрмаланудан қорғалуы үшін",
+                "Барлық құпиясөздерді ашық жариялау үшін",
+                "Жүйе жылдамдығын төмендету үшін"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Ақпараттық қауіпсіздік қағидаттарын түсіндіреді (3 балл)."
+        },
+        {
+            q: `7-тапсырма (2 балл): Жасанды интеллект және автоматтандырылған жүйелерді қолданудағы басты этикалық норма қандай?`,
+            options: [
+                "Адам құқықтарын құрметтеу, әділдік және авторлық жауапкершілік",
+                "Бөтен деректерді рұқсатсыз иемдену",
+                "Жалған ақпарат тарату"
+            ],
+            correct: 0,
+            points: 2,
+            descriptor: "Цифрлық және ЖИ этикасының нормаларын ажыратады (2 балл)."
+        },
+        {
+            q: `8-тапсырма (2 балл): Жүйеде логикалық қате анықталған жағдайда әзірлеуші қандай әрекет жасайды?`,
+            options: [
+                "Қадамдық трассировка (debugging) жүргізіп, қате блогын түзетеді",
+                "Қатені жасырып, жүйені іске қоса береді",
+                "Барлық файлдарды өшіріп тастайды"
+            ],
+            correct: 0,
+            points: 2,
+            descriptor: "Қателерді жөндеу (debugging) тәсілін көрсетеді (2 балл)."
+        },
+        {
+            q: `9-тапсырма (3 балл): Тоқсандық тақырыптар (${topicListText}) өзара қалай байланысады?`,
+            options: [
+                "Біртұтас жүйе ретінде: деректерден бастап алгоритмдік өңдеу мен практикалық қосымшаға дейін",
+                "Олардың ешқандай логикалық байланысы жоқ",
+                "Тек анықтамаларды жаттаумен шектеледі"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Тоқсан тақырыптарының жүйелік байланысын тұжырымдайды (3 балл)."
+        },
+        {
+            q: `10-тапсырма (3 балл): Тоқсандық жиынтық жұмыс (ТЖБ) бойынша қорытынды жобаның сәттілігі немен дәлелденеді?`,
+            options: [
+                "Барлық функционалдық талаптардың орындалуы және нақты тестілеу нәтижелерімен",
+                "Тек жобаның атауымен",
+                "Дәлелсіз болжамдармен"
+            ],
+            correct: 0,
+            points: 3,
+            descriptor: "Қорытынды нәтижені дәлелдеу және бағалау критерийін қолданады (3 балл)."
+        }
+    ];
+}
+
+function buildInitialDatabase() {
+    const storageKey = 'ai_info_db_v4_ktp';
+    const saved = localStorage.getItem(storageKey);
+    if (saved) return JSON.parse(saved);
+
+    const db = {};
+    for (let grade = 5; grade <= 11; grade++) {
+        db[grade] = {};
+        for (let term = 1; term <= 4; term++) {
+            const titles = curriculumTitles[grade][term];
+            const bzhbQuestions = generateBzhbQuestions(grade, term, titles);
+            const bzhbMax = bzhbQuestions.reduce((s, q) => s + q.points, 0);
+
+            const termObj = {
+                topics: titles.map((title, idx) => ({
+                    id: `g${grade}_t${term}_top${idx}`,
+                    title: title,
+                    theory: createLongExplanation(grade, term, title),
+                    videoUrl: "https://www.youtube.com/embed/rfscVS0vtbw",
+                    example: `# ${grade}-сынып | ${term}-тоқсан | ${title}
+print("Тақырып: ${title}")
+print("Мақсат: Теорияны меңгеру және деңгейлік тапсырмаларды орындау")`,
+                    tasks: generateTopicTasks(title)
+                })),
+                bzhb: {
+                    title: `${grade}-сынып, ${term}-тоқсан бойынша БЖБ (${bzhbMax} балл)`,
+                    maxPoints: bzhbMax,
+                    questions: bzhbQuestions
+                }
+            };
+
+            // ТЖБ ТЕК 10-11 СЫНЫПТАРДА ҒАНА БОЛАДЫ
+            if (grade >= 10) {
+                const tzhbQuestions = generateTzhbQuestions(grade, term, titles);
+                const tzhbMax = tzhbQuestions.reduce((s, q) => s + q.points, 0);
+                termObj.tzhb = {
+                    title: `${grade}-сынып, ${term}-тоқсан бойынша ТЖБ (${tzhbMax} балл)`,
+                    maxPoints: tzhbMax,
+                    questions: tzhbQuestions
+                };
+            }
+
+            db[grade][term] = termObj;
+        }
+    }
+    localStorage.setItem(storageKey, JSON.stringify(db));
+    return db;
+}
+
+let db = buildInitialDatabase();
+let results = JSON.parse(localStorage.getItem('ai_info_results_v4_ktp')) || [
+    { name: "Асқаров Әлихан", grade: "8", type: "task", topic: "For циклі", score: 11, maxScore: 13, reflection: "👍 Толық түсіндім", date: "2026-12-03" },
+    { name: "Төлеген Дамир", grade: "8", type: "bzhb", topic: "8-сынып, 3-тоқсан бойынша БЖБ (15 балл)", score: 14, maxScore: 15, reflection: "📝 БЖБ тапсырылды", date: "2026-12-03" },
+    { name: "Нұрланқызы Мадина", grade: "10", type: "tzhb", topic: "10-сынып, 1-тоқсан бойынша ТЖБ (25 балл)", score: 24, maxScore: 25, reflection: "🏆 ТЖБ тапсырылды", date: "2026-12-04" }
+];
+
+let currentUser = null;
+let currentTerm = 1;
+let currentTopicIndex = 0;
+let viewMode = 'explanation'; // 'explanation' | 'tasks' | 'reflection' | 'bzhb' | 'tzhb'
+let selectedAnswers = {};
+let lastEarnedScore = 0;
+let lastMaxScore = 13;
+let activeJournalCategory = 'tasks'; // 'tasks' | 'bzhb' | 'tzhb' | 'reflection'
+
+// Камера және қол трекері айнымалылары
+let handCamera = null;
+let handDetector = null;
+let detectedGesture = null;
+let gestureHoldStart = 0;
+let reflectionSubmittedForCurrent = false;
+
+function saveAll() {
+    localStorage.setItem('ai_info_db_v4_ktp', JSON.stringify(db));
+    localStorage.setItem('ai_info_results_v4_ktp', JSON.stringify(results));
+}
+
+function stopHandTracker() {
+    if (handCamera) {
+        try { handCamera.stop(); } catch (e) {}
+        handCamera = null;
+    }
+    const videoEl = document.getElementById('hand-video');
+    if (videoEl && videoEl.srcObject) {
+        videoEl.srcObject.getTracks().forEach(t => t.stop());
+        videoEl.srcObject = null;
+    }
+}
+
+function toEmbedUrl(url) {
+    if (!url) return "https://www.youtube.com/embed/rfscVS0vtbw";
+    if (url.includes("embed/")) return url;
+    const match = url.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+    return match ? `https://www.youtube.com/embed/${match[1]}` : url;
+}
+
+function loginStudent() {
+    const name = document.getElementById('student-name').value.trim();
+    const grade = document.getElementById('student-grade').value;
+    if (!name) {
+        alert("Аты-жөніңізді жазыңыз!");
+        return;
+    }
+    currentUser = { role: 'student', name, grade };
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('student-screen').classList.remove('hidden');
+    document.getElementById('user-header-info').classList.remove('hidden');
+    document.getElementById('current-user-badge').innerText = `🎓 ${name} (${grade}-сынып)`;
+    document.getElementById('podium-grade-title').innerText = grade;
+
+    currentTerm = 1;
+    currentTopicIndex = 0;
+    viewMode = 'explanation';
+    renderStudentWorkspace();
+}
+
+function loginTeacher() {
+    const teacherName = document.getElementById('teacher-name-select').value;
+    const pass = document.getElementById('teacher-pass').value.trim();
+
+    if (!teacherName) {
+        alert("Тізімнен мұғалімнің аты-жөнін таңдаңыз!");
+        return;
+    }
+    if (pass === '2828') {
+        stopHandTracker();
+        currentUser = { role: 'teacher', name: teacherName };
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('teacher-screen').classList.remove('hidden');
+        document.getElementById('user-header-info').classList.remove('hidden');
+        document.getElementById('current-user-badge').innerText = `👩‍🏫 ${teacherName}`;
+        renderTeacherDashboard();
+        loadEditorTopics();
+    } else {
+        alert("Құпиясөз қате! Қайта тексеріңіз.");
+    }
+}
+
+function logout() {
+    stopHandTracker();
+    currentUser = null;
+    document.getElementById('auth-screen').classList.remove('hidden');
+    document.getElementById('student-screen').classList.add('hidden');
+    document.getElementById('teacher-screen').classList.add('hidden');
+    document.getElementById('user-header-info').classList.add('hidden');
+    document.getElementById('teacher-pass').value = '';
+}
+
+function renderPodium(grade, containerId) {
+    const filtered = grade === 'all'
+        ? results
+        : results.filter(r => String(r.grade) === String(grade));
+
+    const totals = {};
+    filtered.forEach(r => {
+        const key = grade === 'all' ? `${r.name} (${r.grade}-сын.)` : r.name;
+        totals[key] = (totals[key] || 0) + r.score;
+    });
+
+    const sorted = Object.entries(totals)
+        .map(([name, score]) => ({ name, score }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+    const el = document.getElementById(containerId);
+    if (sorted.length === 0) {
+        el.innerHTML = `<p style="grid-column: 1/-1; color: var(--text-muted); font-weight: 800;">Бұл санатта әзірге ұпай тіркелмеген.</p>`;
+        return;
+    }
+
+    const order = [sorted[1], sorted[0], sorted[2]];
+    const styles = ['podium-2', 'podium-1', 'podium-3'];
+    const medals = ['🥈 2-орын', '🥇 1-орын', '🥉 3-орын'];
+
+    el.innerHTML = order.map((item, i) => {
+        if (!item) return `<div class="podium-item" style="opacity:0.45;"><span class="medal">🏅</span><b>Орын бос</b></div>`;
+        return `
+            <div class="podium-item ${styles[i]}">
+                <span class="medal">${medals[i]}</span>
+                <div style="font-weight: 900; font-size: 1.05rem;">${item.name}</div>
+                <div style="color: var(--primary-dark); font-weight: 900; margin-top: 4px;">${item.score} балл</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function selectTerm(term) {
+    stopHandTracker();
+    currentTerm = term;
+    currentTopicIndex = 0;
+    viewMode = 'explanation';
+    document.querySelectorAll('#student-term-pills .pill').forEach((p, idx) => {
+        p.classList.toggle('active', idx + 1 === term);
+    });
+    renderStudentWorkspace();
+}
+
+function renderStudentWorkspace() {
+    const grade = Number(currentUser.grade);
+    const termData = db[grade][currentTerm];
+
+    const myScore = results
+        .filter(r => r.name === currentUser.name && String(r.grade) === String(grade))
+        .reduce((sum, r) => sum + r.score, 0);
+    document.getElementById('student-total-score-badge').innerText = `Сіздің ұпайыңыз: ${myScore} балл`;
+    renderPodium(grade, 'student-podium');
+
+    const listEl = document.getElementById('student-topics-list');
+    let html = termData.topics.map((t, idx) => `
+        <div class="topic-list-item ${viewMode !== 'bzhb' && viewMode !== 'tzhb' && currentTopicIndex === idx ? 'active' : ''}" onclick="openTopicExplanation(${idx})">
+            <span>${idx + 1}. ${t.title}</span>
+            <span>📖</span>
+        </div>
+    `).join('');
+
+    html += `
+        <div class="topic-list-item ${viewMode === 'bzhb' ? 'active' : ''}" style="border-color: #fca5a5; background: #fef2f2; margin-top: 14px;" onclick="openAssessment('bzhb')">
+            <span style="color: #991b1b;">📝 БЖБ (${termData.bzhb.questions.length} тапсырма • ${termData.bzhb.maxPoints} балл)</span>
+            <span>🔥</span>
+        </div>
+    `;
+
+    // ТЖБ ТЕК 10-11 СЫНЫПТАРДА ҒАНА КӨРСЕТІЛЕДІ
+    if (grade >= 10 && termData.tzhb) {
+        html += `
+            <div class="topic-list-item ${viewMode === 'tzhb' ? 'active' : ''}" style="border-color: #c4b5fd; background: #f5f3ff;" onclick="openAssessment('tzhb')">
+                <span style="color: #5b21b6;">🏆 ТЖБ (${termData.tzhb.questions.length} тапсырма • ${termData.tzhb.maxPoints} балл)</span>
+                <span>⭐</span>
+            </div>
+        `;
+    }
+    listEl.innerHTML = html;
+
+    if (viewMode === 'explanation') {
+        stopHandTracker();
+        renderExplanationPage(termData.topics[currentTopicIndex]);
+    } else if (viewMode === 'tasks') {
+        stopHandTracker();
+        renderTasksPage(termData.topics[currentTopicIndex]);
+    } else if (viewMode === 'reflection') {
+        renderResultAndReflectionPage(termData.topics[currentTopicIndex]);
+    } else if (viewMode === 'bzhb') {
+        stopHandTracker();
+        renderAssessmentPage(termData.bzhb, 'bzhb');
+    } else if (viewMode === 'tzhb' && grade >= 10 && termData.tzhb) {
+        stopHandTracker();
+        renderAssessmentPage(termData.tzhb, 'tzhb');
+    }
+}
+
+function openTopicExplanation(idx) {
+    currentTopicIndex = idx;
+    viewMode = 'explanation';
+    selectedAnswers = {};
+    renderStudentWorkspace();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToTasksStep() {
+    viewMode = 'tasks';
+    selectedAnswers = {};
+    renderStudentWorkspace();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openAssessment(type) {
+    if (type === 'tzhb' && Number(currentUser.grade) < 10) return;
+    viewMode = type;
+    selectedAnswers = {};
+    renderStudentWorkspace();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// 1-БЕТ: ТҮСІНДІРМЕ ЖӘНЕ ВИДЕОСАБАҚ
+function renderExplanationPage(topic) {
+    const area = document.getElementById('lesson-content-area');
+    const embed = toEmbedUrl(topic.videoUrl);
+    area.innerHTML = `
+        <span class="badge badge-b">1-БЕТ: ТАҚЫРЫПТЫҢ ТОЛЫҚ ТҮСІНДІРМЕСІ ЖӘНЕ ВИДЕОСАБАҚ</span>
+        <h2 style="font-size: 1.7rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 16px;">📖 ${topic.title}</h2>
+
+        <div class="long-explanation-sheet">
+            ${topic.theory}
+            <div class="code-example">${topic.example}</div>
+        </div>
+
+        <div class="video-box-3d">
+            <h3 style="font-size: 1.25rem; font-weight: 900; color: var(--secondary-dark);">🎬 Видеосабақ: «${topic.title}»</h3>
+            <div class="video-frame-wrap">
+                <iframe src="${embed}" title="Видеосабақ" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 22px;">
+            <button class="btn-3d btn-success" onclick="goToTasksStep()">Деңгейлік тапсырмаларға өту (Келесі бет) ➡️</button>
+        </div>
+    `;
+}
+
+// ЛЕЗДЕ ДҰРЫС / ҚАТЕ ЕКЕНІН ТЕКСЕРУ
+function checkSingleChoiceInstant(key, optIdx, correctIdx, btn) {
+    selectedAnswers[key] = optIdx;
+    const parent = btn.parentElement;
+    const allBtns = parent.querySelectorAll('.option-btn');
+    allBtns.forEach((b, idx) => {
+        b.classList.remove('selected', 'correct-ans', 'wrong-ans');
+        if (idx === correctIdx) {
+            b.classList.add('correct-ans');
+        } else if (idx === optIdx && optIdx !== correctIdx) {
+            b.classList.add('wrong-ans');
+        }
+    });
+
+    const fbEl = document.getElementById(`fb_${key}`);
+    if (fbEl) {
+        if (optIdx === correctIdx) {
+            fbEl.className = 'feedback-banner feedback-correct';
+            fbEl.innerHTML = '✅ Дұрыс! Жарайсың!';
+        } else {
+            fbEl.className = 'feedback-banner feedback-wrong';
+            fbEl.innerHTML = `❌ Қате! Дұрыс жауап: ${String.fromCharCode(65 + correctIdx)}) нұсқасы.`;
+        }
+        fbEl.classList.remove('hidden');
+    }
+}
+
+function checkMatchInstant(pairIdx, correctIdx, selectEl) {
+    const chosen = parseInt(selectEl.value, 10);
+    const key = `levelB_${pairIdx}`;
+    const fbEl = document.getElementById(`fb_${key}`);
+    if (isNaN(chosen)) {
+        delete selectedAnswers[key];
+        if (fbEl) fbEl.classList.add('hidden');
+        return;
+    }
+    selectedAnswers[key] = chosen;
+    if (fbEl) {
+        if (chosen === correctIdx) {
+            fbEl.className = 'feedback-banner feedback-correct';
+            fbEl.innerHTML = '✅ Сәйкестендіру дұрыс!';
+        } else {
+            fbEl.className = 'feedback-banner feedback-wrong';
+            fbEl.innerHTML = '❌ Қате сәйкестендірілді, қайта тексеріп көріңіз.';
+        }
+        fbEl.classList.remove('hidden');
+    }
+}
+
+// 2-БЕТ: ДЕҢГЕЙЛІК ТАПСЫРМАЛАР
+function renderTasksPage(topic) {
+    const area = document.getElementById('lesson-content-area');
+    const t = topic.tasks;
+
+    const levelAHtml = t.levelA.map((item, idx) => `
+        <div class="sub-question-box">
+            <p style="font-weight: 900; font-size: 1.05rem;">${item.q} <span style="color:var(--success);">(1 балл)</span></p>
+            <div>
+                ${item.options.map((opt, oIdx) => `
+                    <button class="option-btn" onclick="checkSingleChoiceInstant('levelA_${idx}', ${oIdx}, ${item.correct}, this)">
+                        ${String.fromCharCode(65 + oIdx)}) ${opt}
+                    </button>
+                `).join('')}
+            </div>
+            <div id="fb_levelA_${idx}" class="feedback-banner hidden"></div>
+        </div>
+    `).join('');
+
+    const levelBHtml = t.levelB.pairs.map((pair, pIdx) => `
+        <div class="match-row">
+            <div style="font-weight: 900; color: var(--primary-dark);">${pair.left}</div>
+            <div>
+                <select class="input-3d" style="padding: 10px 14px; font-size: 0.98rem;" onchange="checkMatchInstant(${pIdx}, ${pair.correct}, this)">
+                    <option value="">-- Сәйкес жауапты таңдаңыз --</option>
+                    ${pair.options.map((opt, oIdx) => `<option value="${oIdx}">${opt}</option>`).join('')}
+                </select>
+                <div id="fb_levelB_${pIdx}" class="feedback-banner hidden"></div>
+            </div>
+        </div>
+    `).join('');
+
+    const senHtml = t.sen.map((item, idx) => `
+        <div class="sub-question-box">
+            <p style="font-weight: 900; font-size: 1.05rem;">${item.q} <span style="color:var(--accent-dark);">(1 балл)</span></p>
+            <div>
+                ${item.options.map((opt, oIdx) => `
+                    <button class="option-btn" onclick="checkSingleChoiceInstant('sen_${idx}', ${oIdx}, ${item.correct}, this)">
+                        ${String.fromCharCode(65 + oIdx)}) ${opt}
+                    </button>
+                `).join('')}
+            </div>
+            <div id="fb_sen_${idx}" class="feedback-banner hidden"></div>
+        </div>
+    `).join('');
+
+    area.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <span class="badge badge-a">2-БЕТ: ДЕҢГЕЙЛІК ТАПСЫРМАЛАР (А, В, С ЖӘНЕ ЕББҚ)</span>
+            <button class="btn-3d btn-secondary" onclick="openTopicExplanation(${currentTopicIndex})" style="padding: 9px 16px; font-size: 0.95rem;">⬅️ Түсіндірмеге оралу</button>
+        </div>
+        <h2 style="font-size: 1.6rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 16px;">🎯 ${topic.title}</h2>
+
+        <div class="task-card">
+            <span class="badge badge-a">А деңгейі — 3 тест тапсырмасы (Барлығы: 3 балл)</span>
+            <div class="descriptor-box"><b>📋 Дескриптор:</b> Тақырып бойынша 3 тест сұрағына дұрыс жауап береді (әр дұрыс жауап — 1 балл).</div>
+            ${levelAHtml}
+        </div>
+
+        <div class="task-card">
+            <span class="badge badge-b">В деңгейі — Сәйкестендіру тапсырмасы (Барлығы: 3 балл)</span>
+            <p style="font-weight: 900; font-size: 1.08rem;">${t.levelB.question}</p>
+            <div class="descriptor-box"><b>📋 Дескриптор:</b> ${t.levelB.descriptor}</div>
+            ${levelBHtml}
+        </div>
+
+        <div class="task-card">
+            <span class="badge badge-c">С деңгейі — Күрделенген талдау тапсырмасы (Барлығы: 4 балл)</span>
+            <p style="font-weight: 900; font-size: 1.08rem;">${t.levelC.question}</p>
+            <div class="descriptor-box"><b>📋 Дескриптор:</b> ${t.levelC.descriptor}</div>
+            <div>
+                ${t.levelC.options.map((opt, idx) => `
+                    <button class="option-btn" onclick="checkSingleChoiceInstant('levelC', ${idx}, ${t.levelC.correct}, this)">
+                        ${String.fromCharCode(65 + idx)}) ${opt}
+                    </button>
+                `).join('')}
+            </div>
+            <div id="fb_levelC" class="feedback-banner hidden"></div>
+        </div>
+
+        <div class="task-card">
+            <span class="badge badge-sen">🌟 ЕББҚ деңгейі — 3 оңай тест тапсырмасы (Барлығы: 3 балл)</span>
+            <div class="descriptor-box"><b>📋 Дескриптор:</b> Тірек сөздер мен қарапайым тұжырымдар арқылы 3 жеңіл тестті орындайды (3 балл).</div>
+            ${senHtml}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px;">
+            <button class="btn-3d btn-secondary" onclick="openTopicExplanation(${currentTopicIndex})">⬅️ Алдыңғы бет</button>
+            <button class="btn-3d btn-success" onclick="goToResultAndReflectionPage()">Нәтиже мен рефлексия бетіне өту (Келесі бет) ➡️</button>
+        </div>
+    `;
+}
+
+// 3-БЕТ: НӘТИЖЕ ЖӘНЕ РЕФЛЕКСИЯ
+function goToResultAndReflectionPage() {
+    const topic = db[currentUser.grade][currentTerm].topics[currentTopicIndex];
+    const t = topic.tasks;
+    let earned = 0;
+
+    t.levelA.forEach((q, i) => {
+        if (selectedAnswers[`levelA_${i}`] === q.correct) earned += q.points;
+    });
+    t.levelB.pairs.forEach((p, i) => {
+        if (selectedAnswers[`levelB_${i}`] === p.correct) earned += 1;
+    });
+    if (selectedAnswers['levelC'] === t.levelC.correct) earned += t.levelC.points;
+    t.sen.forEach((q, i) => {
+        if (selectedAnswers[`sen_${i}`] === q.correct) earned += q.points;
+    });
+
+    lastEarnedScore = earned;
+    lastMaxScore = 13;
+    reflectionSubmittedForCurrent = false;
+    viewMode = 'reflection';
+    renderStudentWorkspace();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderResultAndReflectionPage(topic) {
+    const area = document.getElementById('lesson-content-area');
+    const percent = Math.round((lastEarnedScore / lastMaxScore) * 100);
+    let levelPraise = "Жарайсың! Тақырыпты өте жақсы меңгердің!";
+    if (percent < 50) levelPraise = "Жақсы талпыныс! Түсіндірмені қайта қарап шығуға болады.";
+    else if (percent < 80) levelPraise = "Жақсы нәтиже! Біраз пысықтасаң, ең жоғары ұпай аласың!";
+
+    area.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <span class="badge badge-tzhb">3-БЕТ: САБАҚТАН АЛҒАН НӘТИЖЕ ЖӘНЕ ҚОЛ ТРЕКЕРІ РЕФЛЕКСИЯСЫ</span>
+            <button class="btn-3d btn-secondary" onclick="goToTasksStep()" style="padding: 9px 16px; font-size: 0.95rem;">⬅️ Тапсырмаларға оралу</button>
+        </div>
+
+        <div class="card-3d" style="background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%); border-color: #6ee7b7; margin-bottom: 22px; text-align: center;">
+            <div style="font-size: 2.6rem; margin-bottom: 6px;">🏅</div>
+            <h2 style="font-size: 1.65rem; font-weight: 900; color: var(--primary-dark);">«${topic.title}» сабағының нәтижесі</h2>
+            <div style="font-size: 2.2rem; font-weight: 900; color: var(--success-dark); margin: 12px 0;">
+                ${lastEarnedScore} / ${lastMaxScore} балл (${percent}%)
+            </div>
+            <p style="font-weight: 800; color: var(--text-main); font-size: 1.1rem;">${levelPraise}</p>
+        </div>
+
+        <div class="camera-tracker-box">
+            <h3 style="font-size: 1.4rem; font-weight: 900; color: #38bdf8;">📷 Камера және қол трекері арқылы рефлексия</h3>
+            <p style="color: #cbd5e1; font-weight: 700; margin-top: 6px;">
+                Камераны қосып, қолыңыздың қимылын 2 секунд ұстап тұрыңыз — жүйе рефлексияны автоматты тіркейді!
+            </p>
+
+            <div class="gesture-guide">
+                <div id="g-card-thumbup" class="gesture-card">
+                    <div style="font-size: 2rem;">👍</div>
+                    <div>Бас бармақ жоғары</div>
+                    <small style="color:#6ee7b7;">Толық түсіндім</small>
+                </div>
+                <div id="g-card-openhand" class="gesture-card">
+                    <div style="font-size: 2rem;">✋</div>
+                    <div>Ашық алақан (5 саусақ)</div>
+                    <small style="color:#fde047;">Сұрағым бар</small>
+                </div>
+                <div id="g-card-fist" class="gesture-card">
+                    <div style="font-size: 2rem;">✊</div>
+                    <div>Жұдырық (0 саусақ)</div>
+                    <small style="color:#fca5a5;">Түсінбедім</small>
+                </div>
+            </div>
+
+            <div style="margin: 14px 0;">
+                <button id="start-cam-btn" class="btn-3d btn-success" onclick="startHandReflectionCamera()">Камераны қосу 🎥</button>
+            </div>
+
+            <div class="canvas-wrapper">
+                <video id="hand-video" playsinline></video>
+                <canvas id="hand-canvas" width="640" height="480"></canvas>
+            </div>
+
+            <div id="gesture-status-text" style="font-weight: 900; font-size: 1.15rem; color: #fde047; margin-top: 8px;">
+                Камера күтілуде... Қосу батырмасын басыңыз.
+            </div>
+            <div class="progress-bar-bg">
+                <div id="gesture-hold-bar" class="progress-bar-fill"></div>
+            </div>
+
+            <div style="margin-top: 18px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 14px;">
+                <p style="font-size: 0.92rem; color: #94a3b8; margin-bottom: 10px;">Егер құрылғыда камера болмаса, батырма арқылы таңдауға болады:</p>
+                <div class="reflection-btns">
+                    <button class="btn-3d btn-success" onclick="finalizeReflection('👍 Толық түсіндім')">👍 Толық түсіндім</button>
+                    <button class="btn-3d btn-accent" onclick="finalizeReflection('✋ Сұрағым бар')">✋ Сұрағым бар</button>
+                    <button class="btn-3d btn-danger" onclick="finalizeReflection('✊ Түсінбедім')">✊ Түсінбедім</button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function classifyHandGesture(landmarks) {
+    const indexUp = landmarks[8].y < landmarks[6].y;
+    const middleUp = landmarks[12].y < landmarks[10].y;
+    const ringUp = landmarks[16].y < landmarks[14].y;
+    const pinkyUp = landmarks[20].y < landmarks[18].y;
+    const thumbUp = landmarks[4].y < landmarks[3].y && landmarks[4].y < landmarks[2].y;
+
+    const fourFingersUp = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+
+    if (fourFingersUp >= 4) {
+        return { id: 'openhand', label: '✋ Сұрағым бар' };
+    }
+    if (thumbUp && fourFingersUp === 0 && landmarks[4].y < landmarks[6].y) {
+        return { id: 'thumbup', label: '👍 Толық түсіндім' };
+    }
+    if (fourFingersUp === 0 && !thumbUp) {
+        return { id: 'fist', label: '✊ Түсінбедім' };
+    }
+    return null;
+}
+
+async function startHandReflectionCamera() {
+    const statusEl = document.getElementById('gesture-status-text');
+    const videoEl = document.getElementById('hand-video');
+    const canvasEl = document.getElementById('hand-canvas');
+    const ctx = canvasEl.getContext('2d');
+
+    if (typeof Hands === 'undefined' || typeof Camera === 'undefined') {
+        statusEl.innerText = "Қол трекері кітапханасы жүктелмеді. Төмендегі батырмаларды қолданыңыз.";
+        return;
+    }
+
+    statusEl.innerText = "Камера іске қосылуда, рұқсат беріңіз...";
+
+    try {
+        handDetector = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+        handDetector.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.65,
+            minTrackingConfidence: 0.65
+        });
+
+        handDetector.onResults((res) => {
+            ctx.save();
+            ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+            ctx.drawImage(res.image, 0, 0, canvasEl.width, canvasEl.height);
+
+            ['thumbup', 'openhand', 'fist'].forEach(id => {
+                const card = document.getElementById(`g-card-${id}`);
+                if (card) card.classList.remove('active-gesture');
+            });
+
+            if (res.multiHandLandmarks && res.multiHandLandmarks.length > 0 && !reflectionSubmittedForCurrent) {
+                const lm = res.multiHandLandmarks[0];
+                drawConnectors(ctx, lm, HAND_CONNECTIONS, { color: '#38bdf8', lineWidth: 4 });
+                drawLandmarks(ctx, lm, { color: '#34d399', lineWidth: 2, radius: 5 });
+
+                const g = classifyHandGesture(lm);
+                if (g) {
+                    const card = document.getElementById(`g-card-${g.id}`);
+                    if (card) card.classList.add('active-gesture');
+
+                    if (!detectedGesture || detectedGesture.id !== g.id) {
+                        detectedGesture = g;
+                        gestureHoldStart = Date.now();
+                    }
+                    const elapsed = Date.now() - gestureHoldStart;
+                    const pct = Math.min(100, Math.round((elapsed / 2000) * 100));
+                    const bar = document.getElementById('gesture-hold-bar');
+                    if (bar) bar.style.width = pct + '%';
+                    statusEl.innerText = `Танылған қимыл: ${g.label} (${pct}%) — қозғалтпай ұстаңыз...`;
+
+                    if (elapsed >= 2000) {
+                        finalizeReflection(g.label);
+                    }
+                } else {
+                    detectedGesture = null;
+                    const bar = document.getElementById('gesture-hold-bar');
+                    if (bar) bar.style.width = '0%';
+                    statusEl.innerText = "Қол анықталды! 👍, ✋ немесе ✊ қимылын көрсетіңіз.";
+                }
+            } else if (!reflectionSubmittedForCurrent) {
+                detectedGesture = null;
+                const bar = document.getElementById('gesture-hold-bar');
+                if (bar) bar.style.width = '0%';
+                statusEl.innerText = "Қолыңызды камера алдына көрсетіңіз 🖐️";
+            }
+            ctx.restore();
+        });
+
+        handCamera = new Camera(videoEl, {
+            onFrame: async () => {
+                if (handDetector && videoEl.readyState >= 2) {
+                    await handDetector.send({ image: videoEl });
+                }
+            },
+            width: 640,
+            height: 480
+        });
+        await handCamera.start();
+        document.getElementById('start-cam-btn').classList.add('hidden');
+    } catch (err) {
+        statusEl.innerText = "Камераға қолжетімділік берілмеді. Төмендегі батырманы таңдаңыз.";
+    }
+}
+
+function finalizeReflection(reflectionLabel) {
+    if (reflectionSubmittedForCurrent) return;
+    reflectionSubmittedForCurrent = true;
+    stopHandTracker();
+
+    const topic = db[currentUser.grade][currentTerm].topics[currentTopicIndex];
+    results.push({
+        name: currentUser.name,
+        grade: currentUser.grade,
+        type: 'task',
+        topic: topic.title,
+        score: lastEarnedScore,
+        maxScore: lastMaxScore,
+        reflection: reflectionLabel,
+        date: new Date().toISOString().slice(0, 10)
+    });
+    saveAll();
+
+    alert(`Сабақ нәтижесі мен рефлексия сақталды!\nТақырып: ${topic.title}\nҰпай: ${lastEarnedScore} / ${lastMaxScore} балл\nРефлексия: ${reflectionLabel}`);
+    viewMode = 'explanation';
+    renderStudentWorkspace();
+}
+
+// БЖБ / ТЖБ БЕТІ
+function renderAssessmentPage(dataObj, type) {
+    const area = document.getElementById('lesson-content-area');
+    const badgeClass = type === 'tzhb' ? 'badge-tzhb' : 'badge-bzhb';
+    const btnClass = type === 'tzhb' ? 'btn-3d' : 'btn-3d btn-danger';
+    const labelPrefix = type === 'tzhb' ? 'ТЖБ' : 'БЖБ';
+
+    area.innerHTML = `
+        <span class="badge ${badgeClass}">${labelPrefix} • ${dataObj.questions.length} ТАПСЫРМА • ${dataObj.maxPoints} БАЛЛ</span>
+        <h2 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 16px;">📝 ${dataObj.title}</h2>
+        ${dataObj.questions.map((item, idx) => `
+            <div class="task-card">
+                <p style="font-weight: 900; font-size: 1.08rem;">${item.q}</p>
+                <div class="descriptor-box"><b>📋 Дескриптор:</b> ${item.descriptor}</div>
+                <div>
+                    ${item.options.map((opt, oIdx) => `
+                        <button class="option-btn" onclick="checkSingleChoiceInstant('q_${idx}', ${oIdx}, ${item.correct}, this)">
+                            ${String.fromCharCode(65 + oIdx)}) ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="fb_q_${idx}" class="feedback-banner hidden"></div>
+            </div>
+        `).join('')}
+        <button class="${btnClass}" style="width: 100%; margin-top: 10px;" onclick="submitAssessment('${type}')">Жұмысты тапсыру ✅</button>
+    `;
+}
+
+function submitAssessment(type) {
+    const grade = Number(currentUser.grade);
+    if (type === 'tzhb' && grade < 10) return;
+
+    const dataObj = type === 'tzhb' ? db[grade][currentTerm].tzhb : db[grade][currentTerm].bzhb;
+    let earned = 0;
+    dataObj.questions.forEach((q, idx) => {
+        if (selectedAnswers[`q_${idx}`] === q.correct) earned += q.points;
+    });
+
+    results.push({
+        name: currentUser.name,
+        grade: String(grade),
+        type: type,
+        topic: dataObj.title,
+        score: earned,
+        maxScore: dataObj.maxPoints,
+        reflection: type === 'tzhb' ? "🏆 ТЖБ тапсырылды" : "📝 БЖБ тапсырылды",
+        date: new Date().toISOString().slice(0, 10)
+    });
+    saveAll();
+    alert(`${dataObj.title} аяқталды!\nСіздің ұпайыңыз: ${earned} / ${dataObj.maxPoints} балл`);
+    renderStudentWorkspace();
+}
+
+// МҰҒАЛІМ ФУНКЦИЯЛАРЫ
+function switchTeacherTab(tab) {
+    document.getElementById('teacher-tab-results').classList.toggle('hidden', tab !== 'results');
+    document.getElementById('teacher-tab-editor').classList.toggle('hidden', tab !== 'editor');
+}
+
+function switchJournalCategory(category) {
+    activeJournalCategory = category;
+    ['tasks', 'bzhb', 'tzhb', 'reflection'].forEach(cat => {
+        const el = document.getElementById(`jtab-${cat}`);
+        if (el) el.classList.toggle('active', cat === category);
+    });
+    renderTeacherJournalTable();
+}
+
+function renderTeacherDashboard() {
+    const selectedGrade = document.getElementById('teacher-filter-grade').value;
+    renderPodium(selectedGrade, 'teacher-podium');
+    renderTeacherJournalTable();
+}
+
+function renderTeacherJournalTable() {
+    const selectedGrade = document.getElementById('teacher-filter-grade').value;
+    const container = document.getElementById('teacher-journal-container');
+
+    let filtered = selectedGrade === 'all'
+        ? results.slice()
+        : results.filter(r => String(r.grade) === String(selectedGrade));
+
+    // Ескі сақталған жазбалардың түрін анықтау
+    filtered = filtered.map(r => {
+        let inferredType = r.type;
+        if (!inferredType) {
+            if (r.topic && r.topic.includes('ТЖБ')) inferredType = 'tzhb';
+            else if (r.topic && r.topic.includes('БЖБ')) inferredType = 'bzhb';
+            else inferredType = 'task';
+        }
+        return { ...r, type: inferredType };
+    });
+
+    if (activeJournalCategory === 'tasks') {
+        const rows = filtered.filter(r => r.type === 'task').reverse();
+        if (rows.length === 0) {
+            container.innerHTML = `<p style="padding: 18px; color: var(--text-muted); font-weight: 800;">Деңгейлік тапсырмалар бойынша нәтижелер әлі жоқ.</p>`;
+            return;
+        }
+        container.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Оқушының аты-жөні</th>
+                        <th>Сыныбы</th>
+                        <th>Тақырып атауы</th>
+                        <th>Тапсырма ұпайы</th>
+                        <th>Күні</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(r => `
+                        <tr>
+                            <td><b>${r.name}</b></td>
+                            <td>${r.grade}-сынып</td>
+                            <td>${r.topic}</td>
+                            <td><span style="background:#dcfce7; color:#166534; padding:4px 12px; border-radius:8px; font-weight:900;">${r.score} / ${r.maxScore || 13} балл</span></td>
+                            <td>${r.date || '—'}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    } else if (activeJournalCategory === 'bzhb') {
+        const rows = filtered.filter(r => r.type === 'bzhb').reverse();
+        if (rows.length === 0) {
+            container.innerHTML = `<p style="padding: 18px; color: var(--text-muted); font-weight: 800;">БЖБ бойынша нәтижелер әлі жоқ.</p>`;
+            return;
+        }
+        container.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Оқушының аты-жөні</th>
+                        <th>Сыныбы</th>
+                        <th>БЖБ атауы</th>
+                        <th>БЖБ балы</th>
+                        <th>Күні</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(r => `
+                        <tr>
+                            <td><b>${r.name}</b></td>
+                            <td>${r.grade}-сынып</td>
+                            <td>${r.topic}</td>
+                            <td><span style="background:#fee2e2; color:#991b1b; padding:4px 12px; border-radius:8px; font-weight:900;">${r.score} / ${r.maxScore || 15} балл</span></td>
+                            <td>${r.date || '—'}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    } else if (activeJournalCategory === 'tzhb') {
+        const rows = filtered.filter(r => r.type === 'tzhb' && Number(r.grade) >= 10).reverse();
+        if (rows.length === 0) {
+            container.innerHTML = `<p style="padding: 18px; color: var(--text-muted); font-weight: 800;">ТЖБ нәтижелері тек 10–11 сыныптар үшін көрсетіледі. Әзірге жазба жоқ.</p>`;
+            return;
+        }
+        container.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Оқушының аты-жөні</th>
+                        <th>Сыныбы</th>
+                        <th>ТЖБ атауы</th>
+                        <th>ТЖБ балы</th>
+                        <th>Күні</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(r => `
+                        <tr>
+                            <td><b>${r.name}</b></td>
+                            <td>${r.grade}-сынып</td>
+                            <td>${r.topic}</td>
+                            <td><span style="background:#ede9fe; color:#5b21b6; padding:4px 12px; border-radius:8px; font-weight:900;">${r.score} / ${r.maxScore || 25} балл</span></td>
+                            <td>${r.date || '—'}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    } else if (activeJournalCategory === 'reflection') {
+        const rows = filtered.filter(r => r.type === 'task' && r.reflection).reverse();
+        if (rows.length === 0) {
+            container.innerHTML = `<p style="padding: 18px; color: var(--text-muted); font-weight: 800;">Рефлексия жазбалары әлі жоқ.</p>`;
+            return;
+        }
+        container.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Оқушының аты-жөні</th>
+                        <th>Сыныбы</th>
+                        <th>Тақырып атауы</th>
+                        <th>Рефлексия күйі</th>
+                        <th>Күні</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(r => `
+                        <tr>
+                            <td><b>${r.name}</b></td>
+                            <td>${r.grade}-сынып</td>
+                            <td>${r.topic}</td>
+                            <td><span style="background:#fef3c7; color:#92400e; padding:5px 12px; border-radius:8px; font-weight:900;">${r.reflection}</span></td>
+                            <td>${r.date || '—'}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+}
+
+function clearResults() {
+    if (confirm("Барлық нәтижелерді өшіреміз бе?")) {
+        results = [];
+        saveAll();
+        renderTeacherDashboard();
+    }
+}
+
+function loadEditorTopics() {
+    const grade = document.getElementById('edit-grade').value;
+    const term = document.getElementById('edit-term').value;
+    const topics = db[grade][term].topics;
+    const sel = document.getElementById('edit-topic-select');
+    sel.innerHTML = topics.map((t, i) => `<option value="${i}">${i + 1}. ${t.title}</option>`).join('');
+    fillEditorForm();
+}
+
+function fillEditorForm() {
+    const grade = document.getElementById('edit-grade').value;
+    const term = document.getElementById('edit-term').value;
+    const idx = document.getElementById('edit-topic-select').value;
+    const topic = db[grade][term].topics[idx];
+
+    document.getElementById('edit-title').value = topic.title;
+    document.getElementById('edit-theory').value = topic.theory;
+    document.getElementById('edit-video').value = topic.videoUrl || "";
+    document.getElementById('edit-example').value = topic.example;
+    document.getElementById('edit-t3-q').value = topic.tasks.levelC.question;
+    document.getElementById('edit-t3-desc').value = topic.tasks.levelC.descriptor;
+}
+
+function saveEditedTopic() {
+    const grade = document.getElementById('edit-grade').value;
+    const term = document.getElementById('edit-term').value;
+    const idx = document.getElementById('edit-topic-select').value;
+    const topic = db[grade][term].topics[idx];
+
+    topic.title = document.getElementById('edit-title').value;
+    topic.theory = document.getElementById('edit-theory').value;
+    topic.videoUrl = document.getElementById('edit-video').value;
+    topic.example = document.getElementById('edit-example').value;
+    topic.tasks.levelC.question = document.getElementById('edit-t3-q').value;
+    topic.tasks.levelC.descriptor = document.getElementById('edit-t3-desc').value;
+
+    saveAll();
+    loadEditorTopics();
+    alert("Өзгерістер сақталды ✅");
+}
+
+function importTopicsFromCsv(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const lines = e.target.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+
+        const grade = document.getElementById('edit-grade').value;
+        const term = document.getElementById('edit-term').value;
+        const newTitles = lines.map(line => {
+            const cols = line.split(/[;,]/).map(c => c.replace(/^"|"$/g, '').trim());
+            return cols[cols.length - 1];
+        }).filter(Boolean);
+
+        if (newTitles.length) {
+            db[grade][term].topics = newTitles.map((title, i) => ({
+                id: `g${grade}_t${term}_imp${i}_${Date.now()}`,
+                title,
+                theory: createLongExplanation(grade, term, title),
+                videoUrl: "https://www.youtube.com/embed/rfscVS0vtbw",
+                example: `# ${title}\nprint("${title}")`,
+                tasks: generateTopicTasks(title)
+            }));
+            saveAll();
+            loadEditorTopics();
+            alert(`${newTitles.length} тақырып ${grade}-сынып, ${term}-тоқсанға жүктелді ✅`);
+        }
+    };
+    reader.readAsText(file, 'UTF-8');
+}
+</script>
+
+</body>
+</html>
